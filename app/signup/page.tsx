@@ -47,6 +47,7 @@ export default function SignupPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const getRedirectTarget = () => {
     if (typeof window === "undefined") return "/";
@@ -58,6 +59,10 @@ export default function SignupPage() {
     e.preventDefault();
     setError(null);
     setMessage(null);
+    if (!acceptedTerms) {
+      setError("Please accept the Privacy Policy and Terms of Sale to create an account.");
+      return;
+    }
     setLoading(true);
 
     try {
@@ -85,6 +90,10 @@ export default function SignupPage() {
 
   const handleGoogle = async () => {
     setError(null);
+    if (!acceptedTerms) {
+      setError("Please accept the Privacy Policy and Terms of Sale before signing up.");
+      return;
+    }
     setGoogleLoading(true);
     try {
       const provider = new GoogleAuthProvider();
@@ -181,6 +190,31 @@ export default function SignupPage() {
                 placeholder="At least 6 characters"
               />
             </div>
+
+            <label className="flex items-start gap-2.5 text-xs text-[#4b5563] cursor-pointer select-none pt-1">
+              <input
+                type="checkbox"
+                required
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                className="mt-0.5 w-4 h-4 accent-[#111111] flex-shrink-0"
+              />
+              <span>
+                I agree to the{" "}
+                <Link href="/terms-of-service" target="_blank" className="underline text-[#111111] font-medium">
+                  Terms of Sale
+                </Link>
+                ,{" "}
+                <Link href="/privacy-policy" target="_blank" className="underline text-[#111111] font-medium">
+                  Privacy Policy
+                </Link>
+                , and{" "}
+                <Link href="/return-policy" target="_blank" className="underline text-[#111111] font-medium">
+                  Return &amp; Refund Policy
+                </Link>
+                .
+              </span>
+            </label>
 
             {error && (
               <p className="text-sm text-[#d30005]" role="alert">

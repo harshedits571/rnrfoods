@@ -3,6 +3,7 @@ import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
 import { verifyCustomerFromRequest } from "@/lib/firebase/auth-server";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { sendOrderCancelledEmail } from "@/lib/order-email";
 
 export const dynamic = "force-dynamic";
 
@@ -89,6 +90,7 @@ export async function POST(
     });
 
     await sendTelegramCancelAlert(id, order.customer_name || customer.email);
+    await sendOrderCancelledEmail(id, order);
 
     return NextResponse.json({ success: true, status: "cancelled" });
   } catch (err: any) {

@@ -54,11 +54,22 @@ export default function PrivacyPolicyPage() {
           </p>
 
           <h2 className="text-base font-semibold uppercase tracking-tight text-[#111111]">
-            4. Account & Data Control
+            4. Account & Data Control (DPDP Act, 2023)
           </h2>
           <p>
-            You can view your order history and manage or delete your saved addresses anytime from your <Link href="/account" className="underline font-semibold text-[#111111]">My Account</Link> page.
+            You can view your order history and manage or delete your saved addresses anytime from your <Link href="/account" className="underline font-semibold text-[#111111]">My Account</Link> page. Under India&apos;s Digital Personal Data Protection (DPDP) Act, 2023, you may also request access, correction, or deletion of your personal data, or withdraw promotional email consent via the unsubscribe link or by emailing us.
           </p>
+
+          <h2 className="text-base font-semibold uppercase tracking-tight text-[#111111]">
+            5. Grievance Officer (Consumer Protection E-Commerce Rules, 2020)
+          </h2>
+          <div className="bg-[#f5f5f5] border border-[#e5e5e5] p-4 space-y-1 text-xs">
+            <p><strong className="text-[#111111]">Entity:</strong> RNRFoods Spices &amp; Masalas (FSSAI Lic. No. 11521023000342)</p>
+            <p><strong className="text-[#111111]">Grievance Officer:</strong> Customer Care &amp; Compliance Desk, RNRFoods</p>
+            <p><strong className="text-[#111111]">Registered Address:</strong> RS No 763B, Plot No 4 Manjunatha Nelya, Shabari nagar, A Block, Ranebennur - 581115, Karnataka, India</p>
+            <p><strong className="text-[#111111]">Email:</strong> rnrfoods.vd@gmail.com | <strong className="text-[#111111]">Phone:</strong> +91 96864 96501</p>
+            <p className="text-[#707072] pt-1">All grievances are acknowledged within 48 hours and resolved within 30 days of receipt.</p>
+          </div>
 
           <div className="h-[1px] bg-[#e5e5e5]" />
 

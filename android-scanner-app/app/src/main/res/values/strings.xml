@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RNRFoods Scanner</string>
+    <!-- Live deployed Scanner HTTPS URL — updates automatically without rebuilding APK -->
+    <string name="admin_url">https://rns-foods-admin.vercel.app/scanner</string>
+</resources>

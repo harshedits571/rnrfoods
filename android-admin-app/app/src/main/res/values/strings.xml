@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RNRFoods Admin</string>
+    <!-- Live deployed Admin HTTPS URL — updates inside the app automatically without rebuilding APK -->
+    <string name="admin_url">https://rns-foods-admin.vercel.app</string>
+</resources>

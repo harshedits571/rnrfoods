@@ -67,6 +67,13 @@ export default function TermsOfServicePage() {
             Bulk orders submitted via <Link href="/bulk-orders" className="underline font-semibold text-[#111111]">Bulk Orders</Link> are governed by custom quotations, batch milling schedules, and mutually agreed transport terms.
           </p>
 
+          <h2 className="text-base font-semibold uppercase tracking-tight text-[#111111]">
+            6. Grievance Redressal &amp; Governing Law
+          </h2>
+          <p>
+            In compliance with the Consumer Protection (E-Commerce) Rules, 2020 and FSSAI guidelines (Lic. No. 11521023000342), any complaints regarding orders, packaging, or refunds can be sent to our Grievance Officer at <strong>rnrfoods.vd@gmail.com</strong> or <strong>+91 96864 96501</strong>. Complaints are acknowledged within 48 hours and resolved within 30 days. These terms are governed by the laws of India.
+          </p>
+
           <div className="h-[1px] bg-[#e5e5e5]" />
 
           <p className="text-xs text-[#707072]">

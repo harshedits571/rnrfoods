@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RNRFoods Delivery</string>
+    <!-- Live deployed Delivery App URL inside Admin -->
+    <string name="admin_url">https://rns-foods-admin.vercel.app/delivery</string>
+</resources>

@@ -113,16 +113,6 @@ export default function Footer() {
                   Terms of Sale & Service
                 </Link>
               </li>
-              <li>
-                <a
-                  href={process.env.NEXT_PUBLIC_ADMIN_URL || "http://localhost:3001"}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-[#111111] transition-colors font-semibold text-[#111111]"
-                >
-                  Admin Panel (Testing)
-                </a>
-              </li>
             </ul>
           </div>
 
@@ -168,6 +158,9 @@ export default function Footer() {
             </Link>
             <Link href="/shipping-info" className="hover:text-[#111111] transition-colors">
               Delivery Terms
+            </Link>
+            <Link href="/return-policy" className="hover:text-[#111111] transition-colors">
+              Return &amp; Refund Policy
             </Link>
             <Link href="/fssai-compliance" className="hover:text-[#111111] transition-colors">
               FSSAI Compliance

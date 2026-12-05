@@ -66,6 +66,7 @@ export default function CheckoutPage() {
 
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
   const [saveAddress, setSaveAddress] = useState(true);
+  const [acceptedPolicy, setAcceptedPolicy] = useState(false);
 
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
@@ -102,6 +103,8 @@ export default function CheckoutPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [upiEnabled, setUpiEnabled] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "youpi">("cod");
   const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrder | null>(
     null
   );
@@ -109,12 +112,13 @@ export default function CheckoutPage() {
   useEffect(() => {
     setIsMounted(true);
 
-    fetch("/api/v1/site-settings")
+    fetch("/api/v1/site-settings", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
         if (d && !d.error) {
           setFreeThreshold(Number(d.free_delivery_threshold ?? 1000));
           setStandardDelivery(Number(d.delivery_charge ?? 60));
+          setUpiEnabled(Boolean(d.upi_enabled));
         }
       })
       .catch(() => { });
@@ -234,32 +238,55 @@ export default function CheckoutPage() {
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!acceptedPolicy) {
+      setError("Please accept the Terms of Sale, Privacy Policy, and Return Policy to place your order.");
+      return;
+    }
     setSubmitting(true);
 
     try {
       const token = await user.getIdToken();
+      const orderBody = {
+        customer_name: customerName,
+        phone,
+        email,
+        address: {
+          street,
+          city,
+          state: stateName,
+          pincode,
+          landmark,
+        },
+        notes,
+        items,
+        coupon_code: appliedCoupon?.code || null,
+        save_address: saveAddress,
+      };
+
+      if (paymentMethod === "youpi") {
+        const payRes = await fetch("/api/v1/youpi/create", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(orderBody),
+        });
+        const payData = await payRes.json();
+        if (!payRes.ok || !payData.checkoutUrl) {
+          throw new Error(payData.error || "Could not start YOUPI payment");
+        }
+        window.location.href = payData.checkoutUrl;
+        return;
+      }
+
       const res = await fetch("/api/v1/orders", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          customer_name: customerName,
-          phone,
-          email,
-          address: {
-            street,
-            city,
-            state: stateName,
-            pincode,
-            landmark,
-          },
-          notes,
-          items,
-          coupon_code: appliedCoupon?.code || null,
-          save_address: saveAddress,
-        }),
+        body: JSON.stringify(orderBody),
       });
 
       const data = await res.json();
@@ -878,6 +905,89 @@ export default function CheckoutPage() {
                   <span>Total</span>
                   <span className="text-xl font-semibold">₹{finalTotal}</span>
                 </div>
+
+                {/* Payment Method Selection */}
+                <div className="border-t border-[#cacacb] pt-4 space-y-2.5">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#111111]">
+                    Payment Method
+                  </div>
+                  <div className="grid grid-cols-1 gap-2">
+                    <label
+                      className={`flex items-center justify-between p-3 border text-xs cursor-pointer transition ${
+                        paymentMethod === "cod"
+                          ? "border-[#111111] bg-white font-semibold"
+                          : "border-[#cacacb] bg-[#fafafa] text-[#555]"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          checked={paymentMethod === "cod"}
+                          onChange={() => setPaymentMethod("cod")}
+                          className="accent-[#111111]"
+                        />
+                        Cash on Delivery (COD)
+                      </span>
+                      <span className="text-[10px] uppercase text-[#707072]">
+                        Pay at Doorstep
+                      </span>
+                    </label>
+
+                    {upiEnabled && (
+                      <label
+                        className={`flex items-center justify-between p-3 border text-xs cursor-pointer transition ${
+                          paymentMethod === "youpi"
+                            ? "border-[#111111] bg-white font-semibold"
+                            : "border-[#cacacb] bg-[#fafafa] text-[#555]"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <input
+                            type="radio"
+                            name="paymentMethod"
+                            checked={paymentMethod === "youpi"}
+                            onChange={() => setPaymentMethod("youpi")}
+                            className="accent-[#111111]"
+                          />
+                          Pay Online via UPI (0% Fee — Instant Bank Verify)
+                        </span>
+                        <span className="text-[10px] font-bold text-[#007d48] uppercase">
+                          0% Fee
+                        </span>
+                      </label>
+                    )}
+                  </div>
+                </div>
+
+                <label className="flex items-start gap-2.5 text-xs text-[#4b5563] cursor-pointer select-none pt-1">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={acceptedPolicy}
+                    onChange={(e) => setAcceptedPolicy(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-[#111111] flex-shrink-0"
+                  />
+                  <span>
+                    I accept the{" "}
+                    <Link href="/terms-of-service" target="_blank" className="underline text-[#111111] font-medium">
+                      Terms of Sale
+                    </Link>
+                    ,{" "}
+                    <Link href="/privacy-policy" target="_blank" className="underline text-[#111111] font-medium">
+                      Privacy Policy
+                    </Link>
+                    ,{" "}
+                    <Link href="/shipping-info" target="_blank" className="underline text-[#111111] font-medium">
+                      Shipping Info
+                    </Link>
+                    , and{" "}
+                    <Link href="/return-policy" target="_blank" className="underline text-[#111111] font-medium">
+                      Return Policy
+                    </Link>
+                    .
+                  </span>
+                </label>
 
                 <button
                   type="submit"
